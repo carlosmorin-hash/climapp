@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>APP CLIMA</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+  <div class="container text-center">
+
+  <h1>App Clima</h1>
+
+  <div class="input-group mt-2">
+    <input type="text" class="form-control" id="ciudad" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
+    <button class="btn btn-danger" type="button" id="buscar">
+      BUSCAR
+      <i class="bi bi-search"></i>
+    </button>
+  </div>
+
+  <div id="resultado"></div>
+  </div>
+
+
+  <script>
+    buildHtml()
+
+    $('#buscar').click(function() {
+      const ciudad = $('#ciudad').val();
+      const apiKey = 'eabab65e54b94dd09c0223613251109';
+      const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${ciudad}&lang=es`;
+
+      $.getJSON(url, function(data) {
+        saveCache(data)
+        buildHtml()
+      }).fail(function() {
+        $('#resultado').html('<p>No se pudo obtener el clima. Revisa la ciudad o la API Key.</p>');
+      });
+    });
+
+    function saveCache(data){
+      localStorage.setItem('locationName', data.location.name);
+      localStorage.setItem('currentTemp', data.current.temp_c);
+      localStorage.setItem('currentIcon', data.current.condition.icon);
+      localStorage.setItem('currentCondition', data.current.condition.text);
+    }
+
+    function buildHtml(){
+      $('#resultado').html(`
+        <div class="card text-center mt-3 pt-2">
+        <p>${localStorage.getItem('locationName')}</p>
+        <p class="fs-1 fw-bold"> ${localStorage.getItem('currentTemp')}°<sup>C</sup></p>
+        <div><img src="https:${localStorage.getItem('currentIcon')}" width="100"/><div>
+        <bold class="text-muted fw-bold"> ${localStorage.getItem('currentCondition')}</bold>
+        </div>
+      `);
+    }
+  </script>
+</body>
+</html>
